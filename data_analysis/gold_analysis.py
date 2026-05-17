@@ -1,8 +1,7 @@
 """
-Data Analysis — charts & reports from processed gold database.
-Run from project root: python data_analysis/gold_analysis.py
+วิเคราะห์ข้อมูลราคาทอง — สร้างกราฟและรายงานสรุป
+รันจาก root โปรเจกต์: python data_analysis/gold_analysis.py
 """
-
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -10,18 +9,21 @@ import pandas as pd
 import seaborn as sns
 import sqlite3
 
+# path ไปยังโปรเจกต์และฐานข้อมูลที่ ETL สร้างไว้
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = PROJECT_ROOT / "data_engineering" / "processed" / "gold_market.db"
-CHARTS_DIR = Path(__file__).resolve().parent / "outputs" / "charts"
+CHARTS_DIR = Path(__file__).resolve().parent / "outputs" / "charts" / "gold"
 REPORTS_DIR = Path(__file__).resolve().parent / "outputs" / "reports"
 
 
 def load_gold_data() -> pd.DataFrame:
+    """โหลดข้อมูลจาก SQLite และสร้างคอลัมน์เสริมสำหรับวิเคราะห์"""
     conn = sqlite3.connect(DB_PATH)
     df = pd.read_sql("SELECT * FROM gold_prices", conn)
     conn.close()
     df["date"] = pd.to_datetime(df["date"])
     df["year"] = df["date"].dt.year
+    # ราคาเฉลี่ยระหว่างช่วงเช้า-บ่าย แยกตามสกุลเงิน
     df["usd_avg"] = (df["usd_am"] + df["usd_pm"]) / 2
     df["gbp_avg"] = (df["gbp_am"] + df["gbp_pm"]) / 2
     df["euro_avg"] = (df["euro_am"] + df["euro_pm"]) / 2
@@ -29,6 +31,7 @@ def load_gold_data() -> pd.DataFrame:
 
 
 def print_summary(df: pd.DataFrame, report_path: Path) -> None:
+    """พิมพ์และบันทึกสถิติสรุปลงไฟล์ข้อความ"""
     lines = [
         "=== Gold Market Data Summary ===",
         f"Records: {len(df):,}",
@@ -49,6 +52,7 @@ def print_summary(df: pd.DataFrame, report_path: Path) -> None:
 
 
 def plot_yearly_average(df: pd.DataFrame) -> None:
+    """กราฟเส้น: ราคาทองเฉลี่ยรายปี (USD ช่วงเช้า)"""
     yearly = df.groupby("year")["usd_am"].mean()
     fig, ax = plt.subplots(figsize=(12, 6))
     ax.plot(yearly.index, yearly.values, marker="o", color="#D4AF37", linewidth=2)
@@ -63,6 +67,7 @@ def plot_yearly_average(df: pd.DataFrame) -> None:
 
 
 def plot_usd_timeseries(df: pd.DataFrame) -> None:
+    """กราฟเส้น: ราคา USD ช่วง AM และ PM ตลอดช่วงเวลา"""
     fig, ax = plt.subplots(figsize=(14, 6))
     ax.plot(df["date"], df["usd_am"], label="USD AM", alpha=0.85, linewidth=0.8)
     ax.plot(df["date"], df["usd_pm"], label="USD PM", alpha=0.85, linewidth=0.8)
@@ -77,6 +82,7 @@ def plot_usd_timeseries(df: pd.DataFrame) -> None:
 
 
 def plot_recent_currencies(df: pd.DataFrame, years: int = 5) -> None:
+    """เปรียบเทียบราคาทอง 3 สกุลเงิน ในช่วง N ปีล่าสุด"""
     recent = df[df["date"] >= df["date"].max() - pd.DateOffset(years=years)]
     fig, ax = plt.subplots(figsize=(12, 6))
     ax.plot(recent["date"], recent["usd_avg"], label="USD (avg AM/PM)")
@@ -93,6 +99,7 @@ def plot_recent_currencies(df: pd.DataFrame, years: int = 5) -> None:
 
 
 def plot_monthly_seasonality(df: pd.DataFrame) -> None:
+    """กราฟแท่ง: ราคาเฉลี่ยแยกตามเดือน (ดูฤดูกาล)"""
     monthly = df.groupby(df["date"].dt.month)["usd_avg"].mean()
     month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -108,6 +115,7 @@ def plot_monthly_seasonality(df: pd.DataFrame) -> None:
 
 
 def plot_correlation_heatmap(df: pd.DataFrame) -> None:
+    """Heatmap: ความสัมพันธ์ระหว่างราคาแต่ละคอลัมน์"""
     cols = ["usd_am", "usd_pm", "gbp_am", "gbp_pm", "euro_am", "euro_pm"]
     corr = df[cols].corr()
     fig, ax = plt.subplots(figsize=(8, 6))
@@ -119,6 +127,7 @@ def plot_correlation_heatmap(df: pd.DataFrame) -> None:
 
 
 def plot_am_pm_spread_distribution(df: pd.DataFrame) -> None:
+    """Histogram: การกระจายของส่วนต่างราคา AM ลบ PM"""
     spread = df["usd_am"] - df["usd_pm"]
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.hist(spread, bins=50, color="#D4AF37", edgecolor="white")
@@ -134,6 +143,7 @@ def plot_am_pm_spread_distribution(df: pd.DataFrame) -> None:
 
 
 def run_analysis() -> None:
+    """ฟังก์ชันหลัก: โหลดข้อมูล -> สรุป -> สร้างกราฟทั้งหมด"""
     if not DB_PATH.exists():
         raise FileNotFoundError(
             f"Database not found: {DB_PATH}\n"

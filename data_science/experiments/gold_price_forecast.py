@@ -1,8 +1,7 @@
 """
-Data Science — baseline linear regression on yearly average gold price.
-Run from project root: python data_science/experiments/gold_price_forecast.py
+Data Science — ทำนายแนวโน้มราคาทองด้วย Linear Regression (baseline)
+รันจาก root โปรเจกต์: python data_science/experiments/gold_price_forecast.py
 """
-
 from pathlib import Path
 
 import pandas as pd
@@ -16,27 +15,33 @@ OUTPUT_DIR = Path(__file__).resolve().parents[1] / "outputs"
 
 
 def run_forecast() -> None:
+    """ฝึกโมเดลบนราคาเฉลี่ยรายปี แล้วประเมินความคลาดเคลื่อน"""
     if not DB_PATH.exists():
         raise FileNotFoundError(
             f"Database not found: {DB_PATH}\n"
             "Run ETL first: python data_engineering/pipelines/etl_pipeline_gold.py"
         )
 
+    # โหลดเฉพาะคอลัมน์ที่ใช้ทำนาย
     conn = sqlite3.connect(DB_PATH)
     df = pd.read_sql("SELECT date, usd_am FROM gold_prices", conn)
     conn.close()
 
     df["date"] = pd.to_datetime(df["date"])
+    # รวมเป็นค่าเฉลี่ยรายปี ลด noise ของราคารายวัน
     yearly = df.groupby(df["date"].dt.year)["usd_am"].mean().reset_index()
     yearly.columns = ["year", "avg_price"]
 
+    # X = ปี, y = ราคาเฉลี่ย
     X = yearly[["year"]].values
     y = yearly["avg_price"].values
 
+    # ฝึกโมเดลเส้นตรง (baseline ง่ายๆ)
     model = LinearRegression()
     model.fit(X, y)
     preds = model.predict(X)
 
+    # วัดความแม่นยำ
     mae = mean_absolute_error(y, preds)
     r2 = r2_score(y, preds)
 
@@ -52,6 +57,7 @@ def run_forecast() -> None:
         "",
         "--- Sample predictions ---",
     ]
+    # แสดงเปรียบเทียบจริง vs ทำนาย 5 ปีล่าสุด
     for year, actual, pred in zip(yearly["year"].tail(5), y[-5:], preds[-5:]):
         lines.append(f"{int(year)}: actual={actual:.2f}, predicted={pred:.2f}")
 

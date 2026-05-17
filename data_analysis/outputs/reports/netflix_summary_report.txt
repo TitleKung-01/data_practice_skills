@@ -1,0 +1,45 @@
+=== Netflix Catalog Summary ===
+Total titles: 8,807
+Movies: 6,131 (69.6%)
+TV Shows: 2,676 (30.4%)
+Release years: 1925 - 2021
+Date added range: 2008-01-01 00:00:00 to 2021-09-25 00:00:00
+
+--- Top 10 countries ---
+primary_country
+United States     3211
+India             1008
+United Kingdom     628
+Canada             271
+Japan              259
+France             212
+South Korea        211
+Spain              181
+Mexico             134
+Australia          117
+
+--- Top 10 ratings ---
+rating
+TV-MA    3207
+TV-14    2160
+TV-PG     863
+R         799
+PG-13     490
+TV-Y7     334
+TV-Y      307
+PG        287
+TV-G      220
+NR         80
+
+--- Titles added per year (last 10 years) ---
+added_year
+2012.0       3
+2013.0      11
+2014.0      24
+2015.0      82
+2016.0     429
+2017.0    1188
+2018.0    1649
+2019.0    2016
+2020.0    1879
+2021.0    1498
