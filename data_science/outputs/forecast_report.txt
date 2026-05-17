@@ -1,0 +1,13 @@
+=== Gold Price Forecast (Linear Regression Baseline) ===
+Years trained: 2001 - 2019
+MAE: 183.14 USD
+R2: 0.7238
+Slope (USD per year): 68.82
+Intercept: -137363.99
+
+--- Sample predictions ---
+2015: actual=1160.56, predicted=1311.06
+2016: actual=1250.68, predicted=1379.88
+2017: actual=1257.66, predicted=1448.70
+2018: actual=1268.91, predicted=1517.52
+2019: actual=1346.30, predicted=1586.35

@@ -1,0 +1,3 @@
+-r data_engineering/requirements.txt
+-r data_analysis/requirements.txt
+-r data_science/requirements.txt
