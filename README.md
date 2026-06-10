@@ -1,5 +1,7 @@
 # Data Practice Skill
 
+**A comprehensive data practice project featuring end-to-end pipelines: Data Engineering (ETL), Exploratory Data Analysis, and Data Science experiments using Gold Market, Amazon, and Netflix datasets.**
+
 โปรเจกต์ฝึกงานด้านข้อมูล แบ่งงานเป็น 3 ส่วนหลัก: **Data Engineering** (ETL), **Data Analysis** (กราฟ/รายงาน), และ **Data Science** (โมเดลพื้นฐาน)
 
 ---
@@ -134,6 +136,10 @@ python data_science/experiments/gold_price_forecast.py
 - Heatmap ความสัมพันธ์
 - การกระจายส่วนต่าง AM − PM
 
+#### 📊 Gold Analysis Visualization
+![Gold Yearly Average](data_analysis/outputs/charts/gold/01_yearly_average_usd.png)
+*Example: Yearly Average Gold Price (USD AM)*
+
 ### Netflix
 - สัดส่วน Movie vs TV Show
 - ประเทศยอดนิยม
@@ -141,6 +147,11 @@ python data_science/experiments/gold_price_forecast.py
 - การกระจายปีฉาย / เรต / แนว (genre)
 - ความยาวหนัง
 - Movie vs TV แยกรายปี (กราฟซ้อน)
+
+#### 📊 Netflix Analysis Visualization
+![Netflix Content Type](data_analysis/outputs/charts/netflix/01_content_type_pie.png)
+![Netflix Top Countries](data_analysis/outputs/charts/netflix/02_top_countries.png)
+*Example: Content Type Distribution and Top Countries on Netflix*
 
 ---
 
